@@ -4,6 +4,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import type { UseSerialReturn } from '@/hooks/useSerial';
+import CyberParticles from '@/components/CyberParticles';
 
 interface SerialConfigProps {
   serial1: UseSerialReturn;
@@ -57,10 +58,9 @@ export default function SerialConfig({ serial1, serial2, onStartMatch, onBack, k
   const canStart = bothConnected || keyboardControls;
 
   return (
-    <div className="w-full h-full flex flex-col items-center justify-center p-6"
-      style={{ backgroundImage: 'url(/bg_cyber_arena.jpg)', backgroundSize: 'cover', backgroundPosition: 'center' }}>
-
-      <div className="absolute inset-0 bg-[#0A0E14]/80" />
+    <div className="w-full h-full flex flex-col items-center justify-center p-6 relative overflow-hidden">
+      <CyberParticles />
+      <div className="absolute inset-0 bg-[#0A0E14]/70" />
 
       <div className="relative z-10 w-full max-w-4xl">
         <div className="flex items-center justify-between mb-6">

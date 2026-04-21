@@ -1,7 +1,6 @@
 import { useRef, useEffect, useCallback } from 'react';
 import type { EngineState } from '@/hooks/useGameEngine';
 import type { LevelConfig } from '@/types/game';
-import { GAME_DURATION } from '@/types/game';
 
 interface GameCanvasProps {
  engineState: EngineState | null;
@@ -126,17 +125,6 @@ export default function GameCanvas({ engineState, level }: GameCanvasProps) {
  drawPlayer(ctx, engineState.player1, s);
  drawPlayer(ctx, engineState.player2, s);
 
- // Draw countdown overlay
- if (engineState.timeRemaining > GAME_DURATION - 0.5) {
- const count = Math.ceil(engineState.timeRemaining - (GAME_DURATION - 3));
- if (count > 0 && count <= 3) {
- ctx.fillStyle = `rgba(0, 240, 255, ${0.7 + Math.sin(Date.now() / 100) * 0.3})`;
- ctx.font = `bold ${Math.floor(displaySize * 0.2)}px "Courier New", monospace`;
- ctx.textAlign = 'center';
- ctx.textBaseline = 'middle';
- ctx.fillText(String(count), displaySize / 2, displaySize / 2);
- }
- }
  }, [engineState, level]);
 
  useEffect(() => {

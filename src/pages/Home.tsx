@@ -1,5 +1,5 @@
 import { useState, useCallback, useEffect, useRef } from 'react';
-import { Zap, ChevronRight, Cpu, Gamepad2, Settings, Play, Pause, RotateCcw, Radio, Activity } from 'lucide-react';
+import { Zap, ChevronRight, Cpu, Gamepad2, Settings, Play, Pause, RotateCcw, Radio, Activity, Github, Globe } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import type { GameStats, LevelConfig, GamePhase, ControlCommand } from '@/types/game';
 import { levels } from '@/lib/levels';
@@ -10,6 +10,7 @@ import GameHUD from '@/sections/GameHUD';
 import SerialConfig from '@/sections/SerialConfig';
 import DataPanel from '@/sections/DataPanel';
 import MatchResult from '@/sections/MatchResult';
+import CyberParticles from '@/components/CyberParticles';
 
 export default function Home() {
  const [phase, setPhase] = useState<GamePhase>('MENU');
@@ -114,16 +115,15 @@ export default function Home() {
  setPhase('PLAYING');
  engine.start();
 
- // Start sending game data via serial
- const getData = () => {
- const s = engineRef.current.state;
- if (!s) return {};
- return {
- t: Date.now(),
- p1: { x: Math.round(s.player1.pos.x), y: Math.round(s.player1.pos.y), a: Math.round(s.player1.angle), hp: Math.round(s.player1.hp) },
- p2: { x: Math.round(s.player2.pos.x), y: Math.round(s.player2.pos.y), a: Math.round(s.player2.angle), hp: Math.round(s.player2.hp) },
- };
- };
+          // Start sending game data via serial
+          const getData = () => {
+            const s = engineRef.current.state;
+            if (!s) return {};
+            return {
+              p1: { x: Math.round(s.player1.pos.x), y: Math.round(s.player1.pos.y), a: Math.round(s.player1.angle), hp: Math.round(s.player1.hp) },
+              p2: { x: Math.round(s.player2.pos.x), y: Math.round(s.player2.pos.y), a: Math.round(s.player2.angle), hp: Math.round(s.player2.hp) },
+            };
+          };
  serial1Ref.current.startGameDataLoop(getData);
  serial2Ref.current.startGameDataLoop(getData);
  }
@@ -153,11 +153,11 @@ export default function Home() {
  // MENU phase
  if (phase === 'MENU') {
  return (
- <div className="w-screen h-screen flex flex-col items-center justify-center relative overflow-hidden"
- style={{ backgroundImage: 'url(/bg_cyber_arena.jpg)', backgroundSize: 'cover', backgroundPosition: 'center' }}>
- <div className="absolute inset-0 bg-[#0A0E14]/75" />
+ <div className="w-screen h-screen flex flex-col items-center justify-center relative overflow-hidden">
+ <CyberParticles />
+ <div className="absolute inset-0 bg-[#0A0E14]/60" />
  
- <div className="relative z-10 text-center">
+ <div className="relative z-10 text-center animate-fade-in-up">
  <div className="mb-2">
  <Cpu className="w-10 h-10 text-[#00F0FF] mx-auto mb-4" style={{ filter: 'drop-shadow(0 0 10px rgba(0, 240, 255, 0.5))' }} />
  </div>
@@ -165,11 +165,11 @@ export default function Home() {
  style={{ textShadow: '0 0 30px rgba(0, 240, 255, 0.6)' }}>
  COMBAT::LINK 连携竞技
  </h1>
- <p className="text-[#00F0FF] font-bold tracking-widest mb-10">
+ <p className="text-[#00F0FF] text-2xl tracking-widest mb-10">
  黑龙江大学嵌入式程序对抗大赛 2026
  </p>
 
- <div className="space-y-4">
+ <div className="space-y-4 animate-fade-in" style={{ animationDelay: '0.2s', animationFillMode: 'both' }}>
  <button
  onClick={() => setPhase('SERIAL_CONFIG')}
  className="group flex items-center gap-3 mx-auto px-8 py-4 border border-[#00F0FF] text-[#00F0FF] font-mono font-bold tracking-wider hover:bg-[#00F0FF] hover:text-[#0A0E14] transition-all duration-300"
@@ -210,10 +210,17 @@ export default function Home() {
  </div>
  </div>
 
- <div className="absolute bottom-4 text-[#d4d4d4] font-mono text-[13px]">
- <p>当前版本 | v1.0.0</p> 
- <p>主办单位 | 电工院科技创新创业协会</p> 
- <p>技术支持 | SimbaRobotics / 602 实验室</p>
+ <div className="absolute bottom-4 text-[#d4d4d4] font-mono text-[13px] space-y-1 text-center">
+ <p>当前版本 v1.0.0</p> 
+ <p>主办单位 电工院科技创新创业协会</p> 
+  <a href="https://simba-robotics.com" target="_blank" rel="noopener noreferrer" className="hover:text-[#00F0FF] transition-colors flex items-center gap-1">
+ <Globe className="w-3 h-3" />Simba R. 602 实验室技术支持
+ </a>
+ <div className="flex items-center justify-center gap-4 text-[13px] text-[#d4d4d4]">
+ <a href="https://github.com/HelixCopex/link-combat" target="_blank" rel="noopener noreferrer" className="hover:text-[#00F0FF] transition-colors flex items-center gap-1">
+ <Github className="w-3 h-3" /> 源码仓库
+ </a>
+ </div>
  </div>
  </div>
  );
@@ -236,11 +243,11 @@ export default function Home() {
  // SETUP_MATCH phase
  if (phase === 'SETUP_MATCH') {
  return (
- <div className="w-screen h-screen flex flex-col items-center justify-center relative overflow-hidden"
- style={{ backgroundImage: 'url(/bg_cyber_arena.jpg)', backgroundSize: 'cover', backgroundPosition: 'center' }}>
- <div className="absolute inset-0 bg-[#0A0E14]/80" />
+ <div className="w-screen h-screen flex flex-col items-center justify-center relative overflow-hidden">
+ <CyberParticles />
+ <div className="absolute inset-0 bg-[#0A0E14]/70" />
  
- <div className="relative z-10 w-full max-w-2xl px-6">
+ <div className="relative z-10 w-full max-w-2xl px-6 animate-fade-in-up">
  <div className="flex items-center justify-between mb-6">
  <button onClick={() => setPhase('SERIAL_CONFIG')} className="text-[#00F0FF] hover:text-white transition-colors font-mono text-sm">
  &lt; 返回
