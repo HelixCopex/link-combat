@@ -1,73 +1,92 @@
-# React + TypeScript + Vite
+# COMBAT::LINK 连携竞技
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+黑龙江大学嵌入式 C 程序对抗大赛裁判系统。
 
-Currently, two official plugins are available:
+## 简介
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Babel](https://babeljs.io/) (or [oxc](https://oxc.rs) when used in [rolldown-vite](https://vite.dev/guide/rolldown)) for Fast Refresh
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/) for Fast Refresh
+通过浏览器串口连接两块单片机，在 2D 竞技场中进行实时对战。裁判系统负责接收双方控制指令、驱动游戏引擎、回传战场状态，并提供可视化界面与数据统计。
 
-## React Compiler
+## 技术栈
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+- React 19 + TypeScript + Vite 7
+- Tailwind CSS + shadcn/ui
+- Web Serial API
 
-## Expanding the ESLint configuration
+## 快速开始
 
-If you are developing a production application, we recommend updating the configuration to enable type-aware lint rules:
-
-```js
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-
-      // Remove tseslint.configs.recommended and replace with this
-      tseslint.configs.recommendedTypeChecked,
-      // Alternatively, use this for stricter rules
-      tseslint.configs.strictTypeChecked,
-      // Optionally, add this for stylistic rules
-      tseslint.configs.stylisticTypeChecked,
-
-      // Other configs...
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
+```bash
+npm install
+npm run dev
 ```
 
-You can also install [eslint-plugin-react-x](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-x) and [eslint-plugin-react-dom](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-dom) for React-specific lint rules:
+使用 **Chrome/Edge** 打开（Web Serial API 仅 Chromium 内核支持）。
 
-```js
-// eslint.config.js
-import reactX from 'eslint-plugin-react-x'
-import reactDom from 'eslint-plugin-react-dom'
+## 使用流程
 
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-      // Enable lint rules for React
-      reactX.configs['recommended-typescript'],
-      // Enable lint rules for React DOM
-      reactDom.configs.recommended,
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
+1. **进入控制台** → 连接双方串口（蓝方 / 橙方）
+2. **赛前准备** → 选择竞技场、确认连接状态
+3. **开始比赛** → 倒计时后自动进入对战
+4. **查看结果** → 比赛结束后弹出统计面板
+
+## 通信协议
+
+### 单片机 → 裁判系统（控制指令）
+
+每帧发送 JSON，字段范围已做限幅：
+
+```json
+{ "mv": 1, "rt": -1, "fr": 0 }
 ```
+
+| 字段 | 说明 | 取值 |
+|------|------|------|
+| `mv` | 移动 | `-1` 后退 / `0` 停止 / `1` 前进 |
+| `rt` | 转向 | `-1` 左转 / `0` 停止 / `1` 右转 |
+| `fr` | 开火 | `0` 否 / `1` 是 |
+
+### 裁判系统 → 单片机（战场状态）
+
+以 10Hz 频率推送：
+
+```json
+{
+  "p1": { "x": 120, "y": 340, "a": 45, "hp": 80 },
+  "p2": { "x": 380, "y": 160, "a": 225, "hp": 60 }
+}
+```
+
+| 字段 | 说明 |
+|------|------|
+| `x` `y` | 坐标（像素） |
+| `a` | 朝向角度（0° 向右，逆时针递增） |
+| `hp` | 剩余血量 |
+
+### 调试模式
+
+无串口时可启用**键盘控制**进行本地对战：
+
+- 蓝方：`W` `A` `S` `D` + 空格开火
+- 橙方：`I` `J` `K` `L` + 回车开火
+
+## 核心规则
+
+- 场地大小：`500 × 500`
+- 每局时长：`120` 秒
+- 弹丸可反弹，击中敌方扣血，被护盾正面格挡可抵消
+- 时间结束或一方血量归零时比赛结束
+
+## 项目结构
+
+```
+src/
+  pages/         页面组件
+  sections/      功能区块（画布、HUD、串口配置、数据面板、结算）
+  hooks/         自定义 Hook（游戏引擎、串口通信）
+  types/         TypeScript 类型定义
+  lib/           工具函数与关卡配置
+  components/    通用 UI 组件
+```
+
+## 许可证
+
+[GPLV3.0](LICENSE)
